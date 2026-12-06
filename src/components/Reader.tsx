@@ -74,7 +74,12 @@ export default function Reader({
     };
   }, [article.id, onProgress]);
 
-  const handleMouseUp = useCallback(() => {
+  const handleMouseUp = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
+    // 点在浮层或遮罩上时不触发查词，否则「关闭」会把刚关掉的浮层又弹回来
+    const target = event.target as Element | null;
+    if (target && typeof target.closest === 'function' && target.closest('.word-popup, .popup-backdrop')) {
+      return;
+    }
     window.setTimeout(() => {
       const selection = window.getSelection();
       if (!selection || selection.isCollapsed || selection.rangeCount === 0) return;
@@ -129,7 +134,11 @@ export default function Reader({
     });
   }, []);
 
-  const closePopup = useCallback(() => setPopup(null), []);
+  const closePopup = useCallback(() => {
+    // 关闭时清空选区，避免 mouseup 处理器把浮层重新打开
+    window.getSelection()?.removeAllRanges();
+    setPopup(null);
+  }, []);
 
   /* ---------------- TTS 朗读 ---------------- */
   const [speaking, setSpeaking] = useState(false);
