@@ -1,0 +1,27 @@
+{
+  "name": "readmate",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "ReadMate — 外刊精读助手（协同码力实践挑战 · 原创赛道 赛题1）",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:logic": "esbuild tests/logic.check.ts --bundle --platform=node --format=esm --outfile=.tmp/logic.mjs && node .tmp/logic.mjs",
+    "build:demo": "node scripts/build-demo.mjs",
+    "build:extension": "node scripts/build-extension.mjs",
+    "icons": "python scripts/generate-icons.py"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.6.3",
+    "vite": "^5.4.11"
+  }
+}
