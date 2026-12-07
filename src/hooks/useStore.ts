@@ -13,7 +13,14 @@ import { dayKey, estimateDifficulty, lemmaOf, lookup, nextDue } from '../lib/tex
 const STORAGE_KEY = 'readmate.state.v1';
 
 function freshState(): AppState {
-  return { vocab: [], progress: {}, checkins: [], imported: [], settings: { ...DEFAULT_SETTINGS } };
+  return {
+    vocab: [],
+    progress: {},
+    checkins: [],
+    imported: [],
+    hiddenArticleIds: [],
+    settings: { ...DEFAULT_SETTINGS },
+  };
 }
 
 function loadState(): AppState {
@@ -31,6 +38,7 @@ function loadState(): AppState {
       progress: parsed.progress ?? {},
       checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
       imported: Array.isArray(parsed.imported) ? parsed.imported : [],
+      hiddenArticleIds: Array.isArray(parsed.hiddenArticleIds) ? parsed.hiddenArticleIds : [],
       settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
     };
   } catch {
@@ -49,7 +57,13 @@ export function useStore() {
     }
   }, [state]);
 
-  const articles = useMemo<Article[]>(() => [...ARTICLES, ...state.imported], [state.imported]);
+  const articles = useMemo<Article[]>(
+    () =>
+      [...ARTICLES, ...state.imported].filter(
+        (article) => !state.hiddenArticleIds.includes(article.id),
+      ),
+    [state.imported, state.hiddenArticleIds],
+  );
 
   const addVocab = useCallback((article: Article, surface: string, context: string, definition?: string): VocabEntry => {
     const { lemma, entry } = lookup(surface);
@@ -152,6 +166,23 @@ export function useStore() {
     setState(freshState());
   }, []);
 
+  /** 删除文章：导入的移除，内置的只隐藏 */
+  const removeArticle = useCallback((id: string) => {
+    setState((prev) => {
+      const progress = { ...prev.progress };
+      delete progress[id];
+      const isImported = prev.imported.some((article) => article.id === id);
+      if (isImported) {
+        return { ...prev, imported: prev.imported.filter((article) => article.id !== id), progress };
+      }
+      return {
+        ...prev,
+        hiddenArticleIds: Array.from(new Set([...prev.hiddenArticleIds, id])),
+        progress,
+      };
+    });
+  }, []);
+
   /** 重新从 localStorage 读取（用于在别的标签页/导入后同步） */
   const reloadFromStorage = useCallback(() => {
     setState(loadState());
@@ -193,6 +224,7 @@ export function useStore() {
     checkin,
     updateSettings,
     importArticle,
+    removeArticle,
     replaceState,
     resetAll,
     reloadFromStorage,

@@ -286,6 +286,7 @@ select {
 }
 
 .article-card {
+  position: relative;
   display: block;
   text-align: left;
   padding: 18px 20px 16px;
@@ -294,6 +295,48 @@ select {
   background: var(--card);
   box-shadow: var(--shadow);
   transition: transform 0.12s ease, border-color 0.12s ease;
+  cursor: pointer;
+}
+
+.article-card:focus-visible {
+  outline: 2px solid rgba(15, 107, 92, 0.45);
+  outline-offset: 2px;
+}
+
+.ac-delete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+
+.article-card:hover .ac-delete,
+.ac-delete:focus-visible {
+  opacity: 1;
+}
+
+.ac-delete:hover {
+  color: var(--red);
+  border-color: #eec3bd;
+  background: var(--red-soft);
+}
+
+.article-card .ac-top {
+  padding-right: 24px;
 }
 
 .article-card:hover {
@@ -1104,6 +1147,10 @@ select {
 
   .page {
     padding: 22px 16px 48px;
+  }
+
+  .ac-delete {
+    opacity: 1;
   }
 
   .page-head {

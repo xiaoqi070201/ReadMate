@@ -51,6 +51,8 @@ export interface AppState {
   progress: Record<string, ReadingRecord>;
   checkins: string[];
   imported: Article[];
+  /** 被用户删除的内置文章 id（内置文章只隐藏，不破坏原始数据） */
+  hiddenArticleIds: string[];
   settings: Settings;
 }
 
@@ -75,5 +77,6 @@ export const DEFAULT_STATE: AppState = {
   progress: {},
   checkins: [],
   imported: [],
+  hiddenArticleIds: [],
   settings: DEFAULT_SETTINGS,
 };

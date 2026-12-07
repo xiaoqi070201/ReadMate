@@ -151,6 +151,10 @@ export default function App() {
               const article = store.importArticle(title, text);
               openArticle(article.id);
             }}
+            onRemove={(id) => {
+              store.removeArticle(id);
+              if (activeId === id) setView('library');
+            }}
           />
         )}
 

@@ -9,9 +9,10 @@ interface Props {
   vocabByArticle: Record<string, number>;
   onOpen: (id: string) => void;
   onImport: (title: string, text: string) => void;
+  onRemove: (id: string) => void;
 }
 
-export default function ArticleList({ articles, progress, vocabByArticle, onOpen, onImport }: Props) {
+export default function ArticleList({ articles, progress, vocabByArticle, onOpen, onImport, onRemove }: Props) {
   const [importOpen, setImportOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
@@ -72,7 +73,32 @@ export default function ArticleList({ articles, progress, vocabByArticle, onOpen
 
       <div className="card-grid">
         {prepared.map(({ article, words, minutes, percent, vocab }) => (
-          <button key={article.id} className="article-card" onClick={() => onOpen(article.id)}>
+          <div
+            key={article.id}
+            className="article-card"
+            role="button"
+            tabIndex={0}
+            onClick={() => onOpen(article.id)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onOpen(article.id);
+              }
+            }}
+          >
+            <button
+              className="ac-delete"
+              title="删除这篇文章"
+              aria-label="删除文章"
+              onClick={(event) => {
+                event.stopPropagation();
+                if (window.confirm(`确定删除《${article.title}》吗？该文章的生词会保留在生词本里。`)) {
+                  onRemove(article.id);
+                }
+              }}
+            >
+              ×
+            </button>
             <div className="ac-top">
               <span className={`diff diff-${article.difficulty}`}>{article.difficulty}</span>
               <span className="ac-words">
@@ -89,7 +115,7 @@ export default function ArticleList({ articles, progress, vocabByArticle, onOpen
               <span className="ac-stat">{Math.round(percent * 100)}%</span>
               {vocab > 0 && <span className="ac-badge">{vocab} 生词</span>}
             </div>
-          </button>
+          </div>
         ))}
       </div>
 
