@@ -168,6 +168,13 @@ select {
   margin-bottom: 22px;
 }
 
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .page-head h2 {
   margin: 0 0 6px;
   font-size: 22px;
@@ -239,14 +246,19 @@ select {
 }
 
 .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 32px;
   height: 32px;
-  padding: 0 8px;
+  padding: 0 6px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--card);
   color: var(--muted);
   font-size: 13px;
+  line-height: 1;
+  text-align: center;
 }
 
 .icon-btn:hover {
@@ -531,6 +543,13 @@ select {
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
+}
+
+.word-popup .icon-btn {
+  font-size: 16px;
+  line-height: 1;
+  padding: 0;
+  flex: 0 0 auto;
 }
 
 .wp-word {

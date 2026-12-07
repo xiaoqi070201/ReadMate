@@ -9,13 +9,30 @@ interface Props {
   onSetMastery: (id: string, mastery: Mastery) => void;
   onJump: (articleId: string) => void;
   onReview: () => void;
+  onRefresh: () => void;
 }
 
 type Filter = 'all' | Mastery;
 
-export default function VocabPanel({ vocab, dueCount, masteredCount, onRemove, onSetMastery, onJump, onReview }: Props) {
+export default function VocabPanel({
+  vocab,
+  dueCount,
+  masteredCount,
+  onRemove,
+  onSetMastery,
+  onJump,
+  onReview,
+  onRefresh,
+}: Props) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const [refreshed, setRefreshed] = useState(false);
+
+  function handleRefresh() {
+    onRefresh();
+    setRefreshed(true);
+    window.setTimeout(() => setRefreshed(false), 1200);
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -40,9 +57,14 @@ export default function VocabPanel({ vocab, dueCount, masteredCount, onRemove, o
             共 {vocab.length} 个词 · 已掌握 {masteredCount} 个 · 今日待复习 {dueCount} 个
           </p>
         </div>
-        <button className="btn primary" onClick={onReview} disabled={dueCount === 0}>
-          开始复习{dueCount > 0 ? `（${dueCount}）` : ''}
-        </button>
+        <div className="page-actions">
+          <button className="btn ghost" onClick={handleRefresh} title="重新从本地存储读取生词">
+            {refreshed ? '已刷新' : '刷新'}
+          </button>
+          <button className="btn primary" onClick={onReview} disabled={dueCount === 0}>
+            开始复习{dueCount > 0 ? `（${dueCount}）` : ''}
+          </button>
+        </div>
       </div>
 
       <div className="toolbar">

@@ -152,6 +152,11 @@ export function useStore() {
     setState(freshState());
   }, []);
 
+  /** 重新从 localStorage 读取（用于在别的标签页/导入后同步） */
+  const reloadFromStorage = useCallback(() => {
+    setState(loadState());
+  }, []);
+
   const dueToday = useMemo(() => {
     const now = Date.now();
     return state.vocab.filter((v) => v.mastery !== 2 && v.dueAt <= now);
@@ -190,6 +195,7 @@ export function useStore() {
     importArticle,
     replaceState,
     resetAll,
+    reloadFromStorage,
   };
 }
 
